@@ -1,16 +1,17 @@
 {
   "version": 1,
-  "generatedAt": "2026-07-11T00:00:00.000Z",
+  "generatedAt": "2026-12-29T21:25:10.775Z",
+  "commit": "ac5521971f61b02fec4b811242dc0ca845a352d7",
   "metrics": {
     "line-coverage": {
-      "value": 90.04,
+      "value": 89.96,
       "unit": "%"
     },
     "runtime-deps": {
       "value": 0
     },
     "src-bytes": {
-      "value": 87209,
+      "value": 87268,
       "unit": "bytes"
     },
     "src-files": {
