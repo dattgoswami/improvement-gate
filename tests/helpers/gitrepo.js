@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 const gitEnv = {
   ...process.env,
-  // Not os.devNull: on Windows that is `\\\\.\\nul`, which git rejects. Git for
+  // Not os.devNull: on Windows that is `\\.\nul`, which git rejects. Git for
   // Windows understands the literal /dev/null.
   GIT_CONFIG_GLOBAL: '/dev/null',
   GIT_CONFIG_SYSTEM: '/dev/null',
