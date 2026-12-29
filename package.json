@@ -1,0 +1,29 @@
+{
+  "name": "improvement-gate",
+  "version": "1.0.0",
+  "description": "Ratcheting quality gate for CI — pull requests must not regress the metrics you care about.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Datt Goswami <dattgoswami@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dattgoswami/impr-ci-gate-ga.git"
+  },
+  "keywords": [
+    "github-action",
+    "ci",
+    "quality-gate",
+    "ratchet",
+    "coverage",
+    "code-quality"
+  ],
+  "engines": {
+    "node": ">=20.10"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:coverage": "node -e \"fs.mkdirSync('coverage',{recursive:true})\" && node --test --experimental-test-coverage --test-coverage-exclude=tests/** --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

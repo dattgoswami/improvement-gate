@@ -1,0 +1,191 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/dattgoswami/impr-ci-gate-ga/main/schema/improvement-gate.schema.json",
+  "title": "Improvement Gate configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["metrics"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "gateId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "description": "Distinguishes multiple gates in one repo (monorepos). Used in the PR comment marker.",
+      "default": "default"
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "enum": ["file", "artifact"],
+          "default": "file",
+          "description": "file: committed ratchet file, read from the base ref on PRs. artifact: newest actions artifact on the base branch."
+        },
+        "path": {
+          "type": "string",
+          "default": ".github/improvement-gate.baseline.json",
+          "description": "Baseline file location (read in file mode; written by mode: baseline)."
+        },
+        "name": {
+          "type": "string",
+          "default": "improvement-gate-baseline",
+          "description": "Artifact name (artifact mode)."
+        },
+        "branch": {
+          "type": ["string", "null"],
+          "description": "Branch whose artifacts to search (artifact mode). Defaults to the PR base branch."
+        },
+        "onMissing": {
+          "enum": ["warn", "fail"],
+          "default": "warn",
+          "description": "What to do when no baseline exists: warn (metrics counted as new) or fail."
+        }
+      }
+    },
+    "comment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": ["always", "on-failure", "never"],
+          "default": "always",
+          "description": "Sticky PR comment behaviour. on-failure still refreshes an existing comment when the gate recovers."
+        }
+      }
+    },
+    "annotations": {
+      "type": "boolean",
+      "default": true,
+      "description": "Emit ::error / ::warning annotations for failing metrics."
+    },
+    "skipLabel": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "PR label that overrides a failing gate (audited in the report). Disabled when null."
+    },
+    "ignoreDirs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "default": [".git", "node_modules"],
+      "description": "Directory names pruned from glob walks (any depth)."
+    },
+    "allowWorkingTreeBaseline": {
+      "type": "boolean",
+      "default": false,
+      "description": "DANGER: trust the checked-out baseline file on PRs when git history is unavailable. A PR can then weaken its own gate."
+    },
+    "metrics": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/metric" }
+    }
+  },
+  "definitions": {
+    "commonMetric": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "description": "Stable identifier; keys the baseline entry."
+        },
+        "name": { "type": "string", "description": "Display name (defaults to id)." },
+        "type": {
+          "enum": [
+            "lcov",
+            "cobertura",
+            "coverage-summary",
+            "json-value",
+            "eslint-json",
+            "junit",
+            "regex-count",
+            "file-size",
+            "file-count",
+            "command"
+          ]
+        },
+        "direction": {
+          "enum": ["higher", "lower"],
+          "description": "Which way is better. Defaulted for opinionated collectors; required for json-value, file-count and command."
+        },
+        "policy": {
+          "enum": ["ratchet", "improve", "report"],
+          "default": "ratchet",
+          "description": "ratchet: no regression beyond the allowance. improve: must strictly improve. report: informational only."
+        },
+        "maxRegression": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Allowed regression in metric units (default 0 = strict). Mutually exclusive with maxRegressionPercent."
+        },
+        "maxRegressionPercent": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Allowed regression as a percentage of the baseline value."
+        },
+        "min": { "type": "number", "description": "Hard lower bound on the current value, baseline-independent." },
+        "max": { "type": "number", "description": "Hard upper bound on the current value, baseline-independent." },
+        "precision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Decimal places used for comparison and display (kills float noise)."
+        },
+        "unit": { "type": "string", "description": "Display unit ('%', 'bytes', 'ms', ...)." },
+        "optional": {
+          "type": "boolean",
+          "default": false,
+          "description": "Measurement failures don't fail the gate."
+        },
+        "ignoreDirs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Per-metric override of the global ignoreDirs."
+        }
+      }
+    },
+    "metric": {
+      "allOf": [
+        { "$ref": "#/definitions/commonMetric" },
+        {
+          "anyOf": [
+            {
+              "properties": { "type": { "const": "lcov" } },
+              "required": ["type"],
+              "description": "Options: path|paths (lcov files), field: lines|functions|branches"
+            },
+            { "properties": { "type": { "const": "cobertura" } }, "required": ["type", "path"] },
+            { "properties": { "type": { "const": "coverage-summary" } }, "required": ["type"] },
+            { "properties": { "type": { "const": "json-value" } }, "required": ["type", "path", "select", "direction"] },
+            { "properties": { "type": { "const": "eslint-json" } }, "required": ["type", "path"] },
+            { "properties": { "type": { "const": "junit" } }, "required": ["type"] },
+            { "properties": { "type": { "const": "regex-count" } }, "required": ["type", "pattern"] },
+            { "properties": { "type": { "const": "file-size" } }, "required": ["type"] },
+            { "properties": { "type": { "const": "file-count" } }, "required": ["type", "direction"] },
+            { "properties": { "type": { "const": "command" } }, "required": ["type", "command", "direction"] }
+          ]
+        }
+      ],
+      "properties": {
+        "path": { "type": "string", "description": "Single file or literal path." },
+        "paths": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Files/globs (** , *, ?, {a,b})."
+        },
+        "field": { "type": "string", "description": "Collector-specific field selector." },
+        "select": { "type": "string", "description": "Dotted path into JSON ('total.lines.pct', 'suites[0].score')." },
+        "pattern": { "type": "string", "description": "regex-count: JavaScript regex source." },
+        "flags": { "type": "string", "pattern": "^[imsu]*$", "description": "regex-count: extra regex flags." },
+        "gzip": { "type": "boolean", "description": "file-size: measure gzipped (level 9) sizes." },
+        "command": { "type": "string", "description": "command: shell command to run." },
+        "parse": { "enum": ["number", "json"], "description": "command: how to read stdout." },
+        "extract": { "type": "string", "description": "command: regex whose first capture group extracts the number." },
+        "timeoutMs": { "type": "integer", "minimum": 1, "description": "command: timeout (default 120000)." },
+        "ignoreExitCode": { "type": "boolean", "description": "command: parse stdout even on non-zero exit." }
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  // Example .github/improvement-gate.json — comments and trailing commas are allowed.
+  // Remove the metrics that don't apply and adjust paths.
+  "skipLabel": "skip-improvement-gate",
+  "metrics": [
+    // Coverage must not drop (0.2pp of float headroom) and never below 60%.
+    {
+      "id": "line-coverage",
+      "name": "Line coverage",
+      "type": "lcov",
+      "path": "coverage/lcov.info",
+      "maxRegression": 0.2,
+      "min": 60
+    },
+
+    // Burn down TODOs: adding one fails the gate; removing them ratchets.
+    {
+      "id": "todos",
+      "name": "TODO markers",
+      "type": "regex-count",
+      "pattern": "TODO|FIXME",
+      "paths": ["src/**/*.{ts,tsx,js}"]
+    },
+
+    // Bundle budget: at most 2% growth per PR, hard cap 512 KB.
+    {
+      "id": "bundle-size",
+      "name": "Bundle size (gzip)",
+      "type": "file-size",
+      "paths": ["dist/**/*.js"],
+      "gzip": true,
+      "maxRegressionPercent": 2,
+      "max": 524288
+    },
+
+    // ESLint problems from `eslint -f json -o eslint-report.json .`
+    {
+      "id": "lint",
+      "name": "ESLint problems",
+      "type": "eslint-json",
+      "path": "eslint-report.json",
+      "field": "problems"
+    },
+
+    // Anything that prints a number works — e.g. an eval-suite pass rate.
+    {
+      "id": "eval-pass-rate",
+      "name": "Eval pass rate",
+      "type": "command",
+      "command": "node scripts/run-evals.js --summary",
+      "parse": "json",
+      "select": "passRate",
+      "direction": "higher",
+      "policy": "report" // informational until the suite stabilises
+    },
+  ]
+}

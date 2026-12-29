@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "generatedAt": "2026-07-11T00:00:00.000Z",
+  "metrics": {
+    "line-coverage": {
+      "value": 90.04,
+      "unit": "%"
+    },
+    "runtime-deps": {
+      "value": 0
+    },
+    "src-bytes": {
+      "value": 87209,
+      "unit": "bytes"
+    },
+    "src-files": {
+      "value": 18
+    },
+    "todos": {
+      "value": 0
+    }
+  }
+}

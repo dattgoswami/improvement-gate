@@ -1,0 +1,48 @@
+{
+  // Improvement Gate's own gate (dogfood). Comments are allowed in config files.
+  "$schema": "../schema/improvement-gate.schema.json",
+  "skipLabel": "skip-improvement-gate",
+  "metrics": [
+    {
+      "id": "line-coverage",
+      "name": "Line coverage",
+      "type": "lcov",
+      "path": "coverage/lcov.info",
+      // Ratchet with a little headroom for platform/node-version wobble.
+      "maxRegression": 1.0,
+      "min": 80
+    },
+    {
+      "id": "todos",
+      "name": "TODO/FIXME/HACK markers",
+      "type": "regex-count",
+      "pattern": "TODO|FIXME|HACK",
+      "paths": ["src/**/*.js"]
+    },
+    {
+      "id": "runtime-deps",
+      "name": "Runtime dependencies",
+      "type": "command",
+      "command": "node -e \"const p=require('./package.json'); console.log(Object.keys(p.dependencies||{}).length)\"",
+      "direction": "lower",
+      "precision": 0,
+      // Hard guarantee: this action never grows a runtime dependency.
+      "max": 0
+    },
+    {
+      "id": "src-bytes",
+      "name": "Source size",
+      "type": "file-size",
+      "paths": ["src/**/*.js"],
+      "policy": "report"
+    },
+    {
+      "id": "src-files",
+      "name": "Source files",
+      "type": "file-count",
+      "paths": ["src/**/*.js"],
+      "direction": "lower",
+      "policy": "report"
+    }
+  ]
+}

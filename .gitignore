@@ -1,0 +1,12 @@
+# Dependencies (this action has none at runtime; typecheck installs are transient)
+node_modules/
+package-lock.json
+
+# Test / coverage output
+coverage/
+
+# Editor & OS noise
+.DS_Store
+*.log
+.idea/
+.vscode/

@@ -1,0 +1,33 @@
+# Gate every pull request: metrics must not regress relative to the baseline
+# committed on the base branch.
+#
+# Copy to .github/workflows/improvement-gate.yml and add a config file at
+# .github/improvement-gate.json (see examples/improvement-gate.json).
+name: Improvement Gate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write # sticky PR comment (omit to skip commenting)
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # ── Produce whatever reports your metrics read ──────────────────────
+      # Example for a Node project with coverage:
+      # - uses: actions/setup-node@v5
+      #   with: { node-version: '24' }
+      # - run: npm ci
+      # - run: npm test -- --coverage   # must write coverage/lcov.info
+
+      - name: Improvement Gate
+        uses: dattgoswami/impr-ci-gate-ga@v1
+        # with:
+        #   config: .github/improvement-gate.json   # default: searched
+        #   enforce: 'false'                        # report-only while rolling out
+        #   comment: on-failure                     # override config comment mode

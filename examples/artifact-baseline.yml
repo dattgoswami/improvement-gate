@@ -1,0 +1,43 @@
+# Zero-commit alternative: keep the baseline in an Actions artifact instead
+# of a committed file. No bot commits, but artifacts expire (90 days by
+# default) — push to main at least that often, or bump the repo's artifact
+# retention. Config needs: { "baseline": { "source": "artifact" } }
+name: Improvement Gate (artifact baseline)
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read        # download the baseline artifact on PRs
+  pull-requests: write # sticky PR comment
+
+jobs:
+  # On PRs: gate against the newest baseline artifact from main.
+  gate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # ... produce coverage/reports here ...
+      - uses: dattgoswami/impr-ci-gate-ga@v1
+
+  # On main: measure and publish the new baseline artifact.
+  baseline:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # ... produce coverage/reports here ...
+      - name: Measure baseline
+        id: gate
+        uses: dattgoswami/impr-ci-gate-ga@v1
+        with:
+          mode: baseline
+      - uses: actions/upload-artifact@v6
+        with:
+          name: improvement-gate-baseline
+          path: ${{ steps.gate.outputs.baseline-path }}
+          retention-days: 90

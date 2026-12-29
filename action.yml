@@ -1,0 +1,73 @@
+name: 'Improvement Gate'
+description: >-
+  Ratcheting quality gate: fail pull requests that regress the metrics you care
+  about — coverage, lint issues, bundle size, TODO counts, test counts, or any
+  custom number. Improvements automatically become the new baseline.
+author: 'Datt Goswami'
+branding:
+  icon: 'trending-up'
+  color: 'green'
+
+inputs:
+  config:
+    description: >-
+      Path to the improvement-gate config file (JSON, comments allowed),
+      relative to working-directory. When empty, the action searches
+      .github/improvement-gate.json, .github/improvement-gate.jsonc,
+      improvement-gate.json and improvement-gate.jsonc.
+    required: false
+    default: ''
+  mode:
+    description: >-
+      "gate" (default): measure metrics and compare them against the baseline.
+      "baseline": measure metrics and write the baseline file (run this on your
+      default branch to ratchet the baseline forward).
+    required: false
+    default: 'gate'
+  github-token:
+    description: >-
+      Token used to post/update the sticky PR comment and to download baseline
+      artifacts. Needs pull-requests:write for comments and actions:read for
+      artifact baselines.
+    required: false
+    default: ${{ github.token }}
+  comment:
+    description: >-
+      PR comment behaviour: "config" (defer to the config file, default),
+      "always", "on-failure" or "never".
+    required: false
+    default: 'config'
+  enforce:
+    description: >-
+      When "false", regressions are reported (summary, comment, annotations)
+      but the step never fails. Useful while rolling the gate out.
+    required: false
+    default: 'true'
+  working-directory:
+    description: >-
+      Directory to run in, relative to the workspace. The config file, metric
+      paths, commands and git lookups all resolve from here.
+    required: false
+    default: '.'
+
+outputs:
+  passed:
+    description: '"true" or "false" — whether the gate passed.'
+  regressed-count:
+    description: >-
+      Number of metrics whose status is "regressed" (beyond their allowance),
+      including report-only metrics. Use `passed`/`report` for gating logic.
+  improved-count:
+    description: 'Number of metrics that improved relative to the baseline.'
+  report:
+    description: 'Full machine-readable gate result as a JSON string.'
+  summary:
+    description: 'The Markdown report (same content as the job summary).'
+  baseline-changed:
+    description: 'baseline mode only: "true" if the baseline file was created or updated.'
+  baseline-path:
+    description: 'baseline mode only: path of the baseline file that was written.'
+
+runs:
+  using: 'node24'
+  main: 'src/main.js'
