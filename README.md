@@ -2,6 +2,11 @@
 
 **A ratcheting quality gate for CI.** Every pull request must leave the codebase at least as good as it found it — for the metrics *you* choose. Improvements automatically become the new baseline, so quality only moves in one direction.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dattgoswami/improvement-gate/main/docs/overview-dark.svg">
+  <img alt="On a pull request the action measures each metric, compares it with the baseline read from the base branch, and passes or fails. After a merge to main it writes better values back to the baseline file." src="https://raw.githubusercontent.com/dattgoswami/improvement-gate/main/docs/overview-light.svg">
+</picture>
+
 - **Any metric that is a number**: coverage, ESLint problems, bundle size, TODO counts, test counts, type-error burn-downs, benchmark scores, eval pass rates, …
 - **Zero runtime dependencies.** Pure Node.js, no build step, no bundled blobs — the entire action is ~2,600 lines of auditable source. `npm audit` has nothing to audit.
 - **Tamper-resistant.** On pull requests the baseline is read from the *base branch via git*, so a PR cannot edit the baseline to weaken its own gate.
@@ -66,17 +71,7 @@ That's it. The first PR before any baseline exists passes with a "no baseline" w
 
 ## How it works
 
-```
-        PR opened/updated                          merge to main
- ┌──────────────────────────────┐         ┌──────────────────────────────┐
- │ 1. measure metrics (HEAD)    │         │ 1. measure metrics (main)    │
- │ 2. read baseline from BASE   │         │ 2. write baseline file       │
- │    ref via git (tamper-proof)│         │ 3. commit if changed         │
- │ 3. compare with allowances   │         └──────────────┬───────────────┘
- │ 4. report + pass/fail        │                        │
- └──────────────────────────────┘             next PR gates against
-                                              the ratcheted values
-```
+The diagram at the top shows both workflows. Pull requests only read the baseline; the workflow on main is the only one that writes it.
 
 Verdict per metric: **improved** / **unchanged** / **regressed within allowance** (⚠️ passes) / **regressed** (❌ fails) / **new** (no baseline entry — passes) / **error** (measurement failed — fails unless `optional`).
 
