@@ -26,7 +26,7 @@ jobs:
       # - run: npm test -- --coverage   # must write coverage/lcov.info
 
       - name: Improvement Gate
-        uses: dattgoswami/impr-ci-gate-ga@v1
+        uses: dattgoswami/improvement-gate@v1
         # with:
         #   config: .github/improvement-gate.json   # default: searched
         #   enforce: 'false'                        # report-only while rolling out

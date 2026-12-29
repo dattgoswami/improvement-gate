@@ -18,7 +18,7 @@
   as workflow changes.
 - **Recommended usage.** Trigger on `pull_request` (not `pull_request_target`)
   and pin by commit SHA for maximum assurance:
-  `uses: dattgoswami/impr-ci-gate-ga@<full-sha>`.
+  `uses: dattgoswami/improvement-gate@<full-sha>`.
 
 ## Reporting a vulnerability
 

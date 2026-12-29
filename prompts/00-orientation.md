@@ -1,6 +1,6 @@
 # 00 · Orientation — read this before any task
 
-You are working on **Improvement Gate** (`impr-ci-gate-ga`): a GitHub Action
+You are working on **Improvement Gate** (`improvement-gate`): a GitHub Action
 implementing a *ratcheting* CI quality gate. PRs must not regress the metrics
 a repo configures (coverage, lint problems, bundle size, TODO counts, any
 number a command prints). Improvements automatically become the new baseline

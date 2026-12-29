@@ -57,7 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       # ... produce the reports your metrics read (run tests with coverage, etc.)
-      - uses: dattgoswami/impr-ci-gate-ga@v1
+      - uses: dattgoswami/improvement-gate@v1
 ```
 
 **3. Ratchet the baseline on main** — copy [`examples/update-baseline.yml`](examples/update-baseline.yml). After every merge it re-measures, writes `.github/improvement-gate.baseline.json` and commits it if anything changed. Improvements become the new floor; the gate tightens itself.
@@ -207,7 +207,7 @@ Run the action twice with different `working-directory` values; give each packag
 
 ## Security notes
 
-- **Zero runtime dependencies**, no postinstall scripts, no compiled artifacts — what you read in `src/` is what runs. Pin a commit SHA if you want the strongest guarantee: `uses: dattgoswami/impr-ci-gate-ga@<sha>`.
+- **Zero runtime dependencies**, no postinstall scripts, no compiled artifacts — what you read in `src/` is what runs. Pin a commit SHA if you want the strongest guarantee: `uses: dattgoswami/improvement-gate@<sha>`.
 - The `command` collector runs shell commands **you** wrote in **your** config from **your** repo — the same trust level as any `run:` step.
 - Use with `pull_request`, not `pull_request_target`. The gate needs the PR's code checked out; `pull_request_target` would both defeat the purpose and expose an elevated token to PR-controlled config.
 - Fork PRs: the read-only token can't comment — the gate still enforces and writes the job summary; the comment is skipped with a notice.

@@ -28,7 +28,7 @@ jobs:
 
       - name: Measure and write baseline
         id: gate
-        uses: dattgoswami/impr-ci-gate-ga@v1
+        uses: dattgoswami/improvement-gate@v1
         with:
           mode: baseline
 

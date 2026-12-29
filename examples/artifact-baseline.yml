@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       # ... produce coverage/reports here ...
-      - uses: dattgoswami/impr-ci-gate-ga@v1
+      - uses: dattgoswami/improvement-gate@v1
 
   # On main: measure and publish the new baseline artifact.
   baseline:
@@ -33,7 +33,7 @@ jobs:
       # ... produce coverage/reports here ...
       - name: Measure baseline
         id: gate
-        uses: dattgoswami/impr-ci-gate-ga@v1
+        uses: dattgoswami/improvement-gate@v1
         with:
           mode: baseline
       - uses: actions/upload-artifact@v6

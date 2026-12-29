@@ -29,7 +29,7 @@ infrastructure.
    ```yaml
    jobs:
      gate:
-       uses: dattgoswami/impr-ci-gate-ga/.github/workflows/reusable-gate.yml@v1
+       uses: dattgoswami/improvement-gate/.github/workflows/reusable-gate.yml@v1
    ```
    Ship the same for the baseline-ratchet workflow (the auto-commit steps
    move inside it).

@@ -70,7 +70,7 @@ found; the listing quality is the first impression.
 - Screenshots: generate the report-card images from real runs on this repo
   (the dogfood PR from task 01), not mockups; store under
   `website/src/assets/`.
-- Domain: default `dattgoswami.github.io/impr-ci-gate-ga`; a custom domain
+- Domain: default `dattgoswami.github.io/improvement-gate`; a custom domain
   is a maintainer decision — leave a TODO in the site config, don't buy
   anything.
 
