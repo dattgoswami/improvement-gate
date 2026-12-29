@@ -246,8 +246,9 @@ test('command failure modes', async (t) => {
     collect('command', { command: `${node} -e "console.log('not a number')"` }, ioObj),
     /not a finite number/,
   );
+  // Short-lived: on Windows the timeout kills the shell but not its child.
   await assert.rejects(
-    collect('command', { command: `${node} -e "setTimeout(()=>{}, 30000)"`, timeoutMs: 400 }, ioObj),
+    collect('command', { command: `${node} -e "setTimeout(()=>{}, 3000)"`, timeoutMs: 400 }, ioObj),
     /timed out after 400ms/,
   );
 });

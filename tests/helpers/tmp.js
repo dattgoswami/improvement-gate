@@ -5,7 +5,8 @@ import path from 'node:path';
 /** Create a temp dir cleaned up when the test (or subtest) finishes. */
 export function makeTmpDir(t, prefix = 'impr-gate-') {
   const dir = mkdtempSync(path.join(tmpdir(), prefix));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  // Windows cannot delete a directory while a child process still uses it.
+  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
   return dir;
 }
 

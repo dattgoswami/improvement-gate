@@ -1,10 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import os from 'node:os';
 
 const gitEnv = {
   ...process.env,
-  GIT_CONFIG_GLOBAL: os.devNull,
-  GIT_CONFIG_SYSTEM: os.devNull,
+  // Not os.devNull: on Windows that is `\\\\.\\nul`, which git rejects. Git for
+  // Windows understands the literal /dev/null.
+  GIT_CONFIG_GLOBAL: '/dev/null',
+  GIT_CONFIG_SYSTEM: '/dev/null',
   GIT_CONFIG_NOSYSTEM: '1',
   GIT_AUTHOR_NAME: 'Gate Test',
   GIT_AUTHOR_EMAIL: 'gate-test@example.com',
