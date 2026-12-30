@@ -1,8 +1,5 @@
 name: 'Improvement Gate'
-description: >-
-  Ratcheting quality gate: fail pull requests that regress the metrics you care
-  about — coverage, lint issues, bundle size, TODO counts, test counts, or any
-  custom number. Improvements automatically become the new baseline.
+description: 'Fail pull requests that make your metrics worse: coverage, lint, bundle size, eval scores. Gains become the new baseline.'
 author: 'Datt Goswami'
 branding:
   icon: 'trending-up'

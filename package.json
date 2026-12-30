@@ -1,6 +1,6 @@
 {
   "name": "improvement-gate",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Ratcheting quality gate for CI — pull requests must not regress the metrics you care about.",
   "type": "module",
   "private": true,

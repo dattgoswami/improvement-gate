@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 — 2026-12-30
+
+- Shorten the action description to fit the GitHub Marketplace limit. No change in behaviour.
+
 ## 1.0.0 — 2026-07-11
 
 Initial release.
