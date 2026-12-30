@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T21:27:16.501Z",
-  "commit": "56a9f65d8f95121cf46fc4e245434746463f4ad8",
+  "generatedAt": "2026-12-30T16:52:17.584Z",
+  "commit": "914bfaf2ad2f75da11f8648b357655bc552955a7",
   "metrics": {
     "line-coverage": {
-      "value": 90.04,
+      "value": 89.96,
       "unit": "%"
     },
     "runtime-deps": {
